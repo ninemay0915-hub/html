@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康生活藥局｜AI智慧藥局</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei",sans-serif;background:#f5faf6;color:#34483c;line-height:1.7}
+header{background:white;padding:15px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;box-shadow:0 2px 10px #ddd;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:#26865c}
+nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;color:#456452;font-size:14px}
+nav a:hover{color:#20a36a}
+button{cursor:pointer;border:0;border-radius:22px;padding:10px 18px;background:#26865c;color:white;font-size:14px}
+button:hover{background:#17643e}
+input,select,textarea{width:100%;padding:12px;border:1px solid #c6ddcd;border-radius:8px;font-size:15px;margin:7px 0 15px;font-family:inherit}
+label{font-weight:bold}
+section{padding:45px 7%}
+.title{text-align:center;color:#26865c;font-size:27px;margin-bottom:10px}
+.sub{text-align:center;color:#738477;margin-bottom:28px}
+.banner{padding:75px 15px;text-align:center;background:linear-gradient(120deg,#d9f4e2,#a9dfbf)}
+.banner h1{font-size:38px;color:#20744c}
+.banner p{margin:15px}
+.banner button{margin:8px}
+.secondary{background:white;color:#26865c;border:1px solid #26865c}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:white;border-radius:14px;padding:18px;box-shadow:0 3px 12px #dce9df}
+.product{padding:0 0 18px;text-align:center;overflow:hidden}
+.product img{width:100%;height:175px;object-fit:contain;background:white;padding:8px}
+.product h3{margin:8px}
+.price{font-size:21px;color:#e36b51;font-weight:bold;margin:8px}
+.categories{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px}
+.categories button{background:white;color:#26865c;border:1px solid #a8d8b8}
+.categories button.active{background:#26865c;color:white}
+.panel{max-width:850px;margin:auto;background:white;border-radius:15px;padding:25px;box-shadow:0 3px 15px #dce9df}
+.result{display:none;background:#eff8f1;padding:20px;border-radius:12px;margin-top:20px}
+.result p{margin:9px 0}
+.alert{background:#fff0e9;border-left:5px solid #d94b35;padding:15px;margin:12px 0}
+.good{color:#24764c}
+.small{font-size:12px;color:#8b7863}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.list-item{padding:12px;border-bottom:1px solid #e5eee7}
+footer{background:#236c4a;color:white;text-align:center;padding:35px;line-height:2}
+.hidden{display:none!important}
+.total{font-size:22px;color:#e36b51;font-weight:bold;margin:15px}
+.tag{display:inline-block;background:#e6f5eb;color:#26865c;border-radius:15px;padding:3px 10px;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){
+header{justify-content:center;gap:12px}
+nav{justify-content:center}
+nav a{font-size:12px}
+.grid{grid-template-columns:1fr}
+.banner h1{font-size:28px}
+.panel{padding:17px}
+section{padding:35px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">✚ 健康生活藥局</div>
+<nav>
+<a href="#home">首頁</a>
+<a href="#products">商品</a>
+<a href="#health">智慧諮詢</a>
+<a href="#pharmacist">藥師服務</a>
+<a href="#member">會員中心</a>
+<a href="#orders">訂單</a>
+<a href="#cart">🛒 <span id="cartCount">0</span></a>
+</nav>
+</header>
+
+<!-- 首頁 -->
+
+<div class="banner" id="home">
+<h1>健康生活，從日常開始！</h1>
+<p>智慧健康諮詢 × 優質商品 × 專業藥師服務</p>
+<button onclick="go('health')">開始健康諮詢</button>
+<button class="secondary" onclick="go('products')">立即購物</button>
+</div>
+
+<!-- 商品區 -->
+
+<section id="products">
+<h2 class="title">精選健康商品</h2>
+<p class="sub">嚴選日常生活與健康照護用品</p>
+
+<div class="categories">
+<button class="active" onclick="filter('全部',this)">全部</button>
+<button onclick="filter('防護用品',this)">防護用品</button>
+<button onclick="filter('生活用品',this)">生活用品</button>
+<button onclick="filter('健康用品',this)">健康用品</button>
+<button onclick="filter('護理用品',this)">護理用品</button>
+</div>
+
+<input id="search" placeholder="🔍 搜尋商品名稱..." oninput="renderProducts()">
+
+<div class="grid" id="productGrid"></div>
+<p class="small">商品、價格及圖片為展示資料。圖片使用外部示意素材，正式販售前請確認商品與圖片相符及使用授權。</p>
+</section>
+
+<!-- 健康諮詢 -->
+
+<section id="health" style="background:#e6f5eb">
+<h2 class="title">🩺 AI 智慧健康諮詢</h2>
+<p class="sub">描述身體不適，取得初步就醫方向與照護用品資訊</p>
+
+<div class="panel">
+<label>年齡區間</label>
+<select id="age">
+<option value="">請選擇</option>
+<option>兒童（12歲以下）</option>
+<option>青少年（13～17歲）</option>
+<option>成人（18～64歲）</option>
+<option>長者（65歲以上）</option>
+</select>
+
+<label>不舒服多久了？</label>
+<select id="duration">
+<option value="">請選擇</option>
+<option>剛開始</option>
+<option>1～2天</option>
+<option>3～7天</option>
+<option>超過一星期</option>
+</select>
+
+<label>身體不適狀況</label>
+<textarea id="symptom" rows="5" placeholder="例如：最近咳嗽、喉嚨痛、流鼻水，已經兩天了……"></textarea>
+
+<button onclick="analyze()">分析健康狀況</button>
+
+<div class="result" id="healthResult">
+<h3 id="healthTitle" class="good">健康諮詢結果</h3>
+<p id="dept"></p>
+<p id="care"></p>
+<p id="recommend"></p>
+<p id="healthTip"></p>
+<div id="healthWarning"></div>
+<div id="recommendProducts"></div>
+</div>
+
+<p class="small">本功能為關鍵字規則展示，不是真正的AI醫療診斷。不能取代醫師或藥師，也不提供疾病判定或處方用藥。</p>
+</div>
+</section>
+
+<!-- 藥師服務 -->
+
+<section id="pharmacist">
+<h2 class="title">👩‍⚕️ 藥師線上諮詢</h2>
+<p class="sub">有商品使用、健康照護或藥品相關疑問？可以填寫諮詢需求。</p>
+
+<div class="panel">
+<form id="pharmacistForm">
+<label>諮詢主題</label>
+<select id="questionType" required>
+<option value="">請選擇</option>
+<option>商品使用問題</option>
+<option>一般健康照護</option>
+<option>藥品使用問題</option>
+<option>其他問題</option>
+</select>
+
+<label>問題內容</label>
+<textarea id="question" rows="4" required placeholder="請描述想詢問的問題，請勿填寫身分證字號等敏感資料。"></textarea>
+
+<label>聯絡方式（展示用）</label>
+<input id="contact" placeholder="可留稱呼或聯絡方式，請勿輸入真實個資">
+
+<button type="submit">送出諮詢需求</button>
+</form>
+
+<div id="pharmacistMessage"></div>
+<p class="small">目前僅儲存在本機瀏覽器，不會實際送達藥師。正式網站須串接安全的客服系統。</p>
+</div>
+</section>
+
+<!-- 會員中心 -->
+
+<section id="member" style="background:#e6f5eb">
+<h2 class="title">👤 會員中心</h2>
+<p class="sub">建立展示會員，體驗會員購物功能</p>
+
+<div class="panel">
+<div id="loginArea">
+<h3>會員登入／註冊</h3>
+<label>會員稱呼</label>
+<input id="memberName" placeholder="請輸入展示用稱呼">
+<label>電子郵件（請使用測試資料）</label>
+<input id="memberEmail" type="email" placeholder="demo@example.com">
+<button onclick="login()">登入／註冊</button>
+<p class="small">展示版不設密碼，也不會驗證真實身分。請勿輸入真實個人資料。</p>
+</div>
+
+<div id="memberInfo" class="hidden">
+<h3>歡迎回來，<span id="welcomeName"></span>！</h3>
+<p>會員狀態：一般展示會員</p>
+<button onclick="logout()">登出</button>
+</div>
+</div>
+</section>
+
+<!-- 購物車 -->
+
+<section id="cart">
+<h2 class="title">🛒 我的購物車</h2>
+<div class="panel">
+<div id="cartItems">目前沒有商品</div>
+<div class="total">總金額：$<span id="total">0</span></div>
+<button onclick="checkout()">確認結帳</button>
+<button class="secondary" onclick="clearCart()">清空購物車</button>
+<p class="small">此為模擬購物流程，不會產生實際付款或出貨。</p>
+</div>
+</section>
+
+<!-- 訂單 -->
+
+<section id="orders" style="background:#e6f5eb">
+<h2 class="title">📦 訂單查詢</h2>
+<p class="sub">查看目前瀏覽器中的模擬訂單</p>
+<div class="panel" id="orderList">尚無訂單紀錄</div>
+</section>
+
+<footer id="contact">
+<h2>✚ 健康生活藥局</h2>
+<p>📍 高雄市健康路100號（示範地址）</p>
+<p>☎ 07-123-4567（示範電話）</p>
+<p>⏰ 星期一至星期六 08:00－21:00（示範時間）</p>
+<p>© 2026 健康生活藥局</p>
+</footer>
+
+<script>
+
+// 商品資料
+
+const products = [
+{id:1,name:"醫療口罩",category:"防護用品",price:120,icon:"😷",image:"https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=500"},
+{id:2,name:"乾洗手",category:"生活用品",price:85,icon:"🧴",image:"https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=500"},
+{id:3,name:"電子體溫計",category:"健康用品",price:250,icon:"🌡️",image:"https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=500"},
+{id:4,name:"OK繃",category:"護理用品",price:45,icon:"🩹",image:"https://images.unsplash.com/photo-1583947581924-a6d9f6d8b9b1?w=500"},
+{id:5,name:"柔軟衛生紙",category:"生活用品",price:65,icon:"🧻",image:"https://images.unsplash.com/photo-1584556812952-905ffd0c611a?w=500"},
+{id:6,name:"滋潤護手霜",category:"生活用品",price:150,icon:"🌸",image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500"},
+{id:7,name:"清潔噴霧",category:"防護用品",price:100,icon:"💧",image:"https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=500"},
+{id:8,name:"醫療紗布",category:"護理用品",price:60,icon:"🩺",image:"https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=500"}
+];
+
+let cart = JSON.parse(localStorage.getItem("demoCart") || "[]");
+let currentCategory = "全部";
+let member = JSON.parse(localStorage.getItem("demoMember") || "null");
+let orders = JSON.parse(localStorage.getItem("demoOrders") || "[]");
+
+function go(id){
+ document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+// 商品展示
+
+function renderProducts(){
+ const keyword=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+  (currentCategory==="全部"||p.category===currentCategory)&&
+  p.name.toLowerCase().includes(keyword)
+ );
+
+ document.getElementById("productGrid").innerHTML=list.length?
+ list.map(p=>`
+ <div class="card product">
+ <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='';this.alt='${p.icon} 商品圖片暫時無法載入'">
+ <span class="tag">${p.category}</span>
+ <h3>${p.name}</h3>
+ <div class="price">$${p.price}</div>
+ <button onclick="addCart(${p.id})">加入購物車</button>
+ </div>`).join(""):"<p>找不到符合的商品</p>";
+}
+
+function filter(type,btn){
+ currentCategory=type;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderProducts();
+}
+
+function addCart(id){
+ let p=products.find(x=>x.id===id);
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({...p,qty:1});
+ saveCart();
+ alert(p.name+" 已加入購物車！");
+}
+
+function saveCart(){
+ localStorage.setItem("demoCart",JSON.stringify(cart));
+ updateCart();
+}
+
+function updateCart(){
+ document.getElementById("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
+ document.getElementById("total").textContent=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ let area=document.getElementById("cartItems");
+ area.innerHTML=cart.length?cart.map(p=>`
+ <div class="list-item">
+ ${p.icon} ${p.name}　$${p.price} × ${p.qty}
+ <button onclick="changeQty(${p.id},-1)">－</button>
+ <button onclick="changeQty(${p.id},1)">＋</button>
+ <button onclick="removeItem(${p.id})">移除</button>
+ </div>`).join(""):"目前沒有商品";
+}
+
+function changeQty(id,n){
+ let p=cart.find(x=>x.id===id);
+ if(!p)return;
+ p.qty+=n;
+ if(p.qty<=0)removeItem(id);
+ else saveCart();
+}
+
+function removeItem(id){
+ cart=cart.filter(p=>p.id!==id);
+ saveCart();
+}
+
+function clearCart(){
+ cart=[];
+ saveCart();
+}
+
+// 健康諮詢
+
+function hasAny(text,words){
+ return words.some(w=>text.includes(w));
+}
+
+function analyze(){
+ let age=document.getElementById("age").value;
+ let duration=document.getElementById("duration").value;
+ let symptom=document.getElementById("symptom").value.trim();
+ if(!age||!duration||!symptom){
+  alert("請填寫完整健康資訊");
+  return;
+ }
+
+ let dept="家庭醫學科或一般兒科";
+ let care="先休息、適量補充水分，並觀察身體變化。";
+ let goods=[3,1];
+ let warning="若症狀持續或惡化，請安排就醫。";
+ let urgent=false;
+
+ const emergency=[
+ "呼吸困難","喘不過氣","胸痛","胸口劇痛",
+ "意識不清","昏倒","抽搐","大量出血",
+ "嚴重過敏","舌頭腫","嘴唇腫",
+ "突然單側無力","說話不清"
+ ];
+
+ if(hasAny(symptom,emergency)){
+  urgent=true;
+  dept="立即尋求緊急醫療協助";
+  care="不要等待網頁分析結果或自行用商品處理。";
+  goods=[];
+  warning="請立即撥打119或前往急診，並請身邊的人協助。";
+ }
+ else if(hasAny(symptom,["發燒","咳嗽","流鼻水","喉嚨痛","感冒"])){
+  dept=(age.includes("兒童")||age.includes("青少年"))?"兒科":"家庭醫學科或耳鼻喉科";
+  care="適度休息、補充水分，觀察體溫與呼吸狀況。";
+  goods=[3,1];
+ }
+ else if(hasAny(symptom,["肚子痛","腹痛","腹瀉","拉肚子","嘔吐","噁心"])){
+  dept=(age.includes("兒童")||age.includes("青少年"))?"兒科":"家庭醫學科或腸胃科";
+  care="留意水分補充及症狀變化，若無法補充水分或持續嘔吐應就醫。";
+  goods=[3];
+ }
+ else if(hasAny(symptom,["皮膚癢","紅疹","濕疹","皮膚紅","皮膚過敏"])){
+  dept="皮膚科";
+  care="避免抓搔及使用不明成分的產品。";
+  goods=[6];
+ }
+ else if(hasAny(symptom,["頭痛","頭暈","暈眩"])){
+  dept="家庭醫學科或神經內科";
+  care="先停止可能造成危險的活動，觀察症狀。";
+  goods=[3];
+ }
+ else if(hasAny(symptom,["眼睛痛","眼睛紅","視力模糊","眼睛癢"])){
+  dept="眼科";
+  care="避免揉眼睛，如有視力突然改變請儘速就醫。";
+  goods=[];
+ }
+ else if(hasAny(symptom,["耳朵痛","耳鳴","鼻塞","鼻子過敏"])){
+  dept="耳鼻喉科";
+  care="避免自行將物品伸入耳道，留意症狀變化。";
+  goods=[1];
+ }
+ else if(hasAny(symptom,["牙痛","牙齒痛","牙齦腫"])){
+  dept="牙科";
+  care="維持口腔清潔，安排牙科評估。";
+  goods=[];
+ }
+ else if(hasAny(symptom,["受傷","扭傷","擦傷","割傷"])){
+  dept="家庭醫學科或急診，依傷勢評估";
+  care="停止造成傷害的活動；嚴重傷勢請立即就醫。";
+  goods=[4,8];
+ }
+ else if(hasAny(symptom,["腰痛","背痛","關節痛","肌肉痛"])){
+  dept="家庭醫學科、復健科或骨科";
+  care="避免勉強活動，若疼痛嚴重或伴隨無力應就醫。";
+  goods=[];
+ }
+
+ let title=urgent?"⚠️ 偵測到緊急警訊":"健康諮詢初步結果";
+ document.getElementById("healthTitle").textContent=title;
+ document.getElementById("dept").textContent="🏥 建議科別："+dept;
+ document.getElementById("care").textContent="🌿 日常照護："+care;
+ document.getElementById("healthTip").textContent="💡 健康提醒："+warning;
+
+ document.getElementById("healthWarning").innerHTML=urgent?
+ '<div class="alert">緊急狀況請優先取得醫療協助，不要依賴商品推薦。</div>':"";
+
+ document.getElementById("recommend").textContent=urgent?
+ "暫不提供商品推薦。":"🛍️ 以下僅供日常照護用品參考，不是治療建議。";
+
+ document.getElementById("recommendProducts").innerHTML=goods.length&&!urgent?
+ "<h4>相關照護用品</h4><div class='grid'>"+
+ goods.map(id=>{
+  let p=products.find(x=>x.id===id);
+  return `<div class="card">
+  <img src="${p.image}" alt="${p.name}" style="width:100%;height:100px;object-fit:contain">
+  <b>${p.name}</b><p>$${p.price}</p>
+  <button onclick="addCart(${p.id})">加入購物車</button>
+  </div>`;
+ }).join("")+"</div>":"";
+
+ document.getElementById("healthResult").style.display="block";
+ document.getElementById("healthResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// 藥師諮詢
+
+document.getElementById("pharmacistForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let data={
+ type:document.getElementById("questionType").value,
+ question:document.getElementById("question").value,
+ contact:document.getElementById("contact").value
+ };
+
+ let messages=JSON.parse(localStorage.getItem("demoMessages")||"[]");
+ messages.push(data);
+ localStorage.setItem("demoMessages",JSON.stringify(messages));
+
+ document.getElementById("pharmacistMessage").textContent="諮詢內容已暫存於本機展示系統。尚未實際傳送給藥師。";
+ this.reset();
+});
+
+// 會員系統展示
+
+function login(){
+ let name=document.getElementById("memberName").value.trim();
+ let email=document.getElementById("memberEmail").value.trim();
+
+ if(!name||!email||!email.includes("@")){
+  alert("請輸入稱呼及有效格式的測試Email");
+  return;
+ }
+
+ member={name,email};
+ localStorage.setItem("demoMember",JSON.stringify(member));
+ showMember();
+}
+
+function showMember(){
+ if(member){
+  document.getElementById("loginArea").classList.add("hidden");
+  document.getElementById("memberInfo").classList.remove("hidden");
+  document.getElementById("welcomeName").textContent=member.name;
+ }else{
+  document.getElementById("loginArea").classList.remove("hidden");
+  document.getElementById("memberInfo").classList.add("hidden");
+ }
+}
+
+function logout(){
+ member=null;
+ localStorage.removeItem("demoMember");
+ showMember();
+}
+
+// 訂單系統展示
+
+function checkout(){
+ if(!member){
+  alert("請先登入展示會員，再進行結帳！");
+  go("member");
+  return;
+ }
+ if(!cart.length){
+  alert("購物車目前沒有商品！");
+  return;
+ }
+
+ let order={
+ number:"DEMO"+Date.now(),
+ items:cart.map(p=>({...p})),
+ total:cart.reduce((s,p)=>s+p.price*p.qty,0),
+ date:new Date().toLocaleString("zh-TW")
+ };
+
+ orders.unshift(order);
+ localStorage.setItem("demoOrders",JSON.stringify(orders));
+
+ cart=[];
+ saveCart();
+ renderOrders();
+
+ alert("模擬訂單建立成功！");
+ go("orders");
+}
+
+function renderOrders(){
+ let area=document.getElementById("orderList");
+
+ if(!orders.length){
+  area.textContent="尚無訂單紀錄";
+  return;
+ }
+
+ area.innerHTML=orders.map(o=>`
+ <div class="list-item">
+ <h3>訂單編號：${o.number}</h3>
+ <p>時間：${o.date}</p>
+ <p>商品：${o.items.map(p=>p.name+" × "+p.qty).join("、")}</p>
+ <b>總金額：$${o.total}</b>
+ <p class="tag">模擬訂單</p>
+ </div>`).join("");
+}
+
+// 初始化
+
+renderProducts();
+updateCart();
+showMember();
+renderOrders();
+
+</script>
+</body>
+</html>
